@@ -2883,7 +2883,7 @@ void Play_Movie(char const * name, ThemeType theme, bool clrscrn)
 				Load_Interpolated_Palettes(palname);
 				#endif
 				//Set_Palette(BlackPalette);
-				SysMemPage.Clear();
+				SysMemPage.Clear(); SeenBuff.Clear();
 				InMovie = true;
 				#endif	//WIN32
 				VQA_Play(vqa, VQAMODE_RUN);
@@ -3688,6 +3688,7 @@ extern GraphicBufferClass VQ640;
 extern bool IsVQ640;
 long VQ_Call_Back(unsigned char *, long )
 {
+	Call_Back();
 	int key = 0;
 	if (Keyboard->Check()) {
 		key = Keyboard->Get();
@@ -3695,17 +3696,20 @@ long VQ_Call_Back(unsigned char *, long )
 	}
 	Check_VQ_Palette_Set();
 #ifdef MOVIE640
+	int dx = (ScreenWidth - 640) / 2;
+	int dy = (ScreenHeight - 400) / 2;
 	if(IsVQ640) {
-		VQ640.Blit(SeenBuff);
+		VQ640.Blit(SeenBuff, 0, 0, dx, dy, 640, 400);
 	} else {
-		Interpolate_2X_Scale(&SysMemPage, &SeenBuff, NULL);
+		Interpolate_2X_Scale(&SysMemPage, &VQ640, NULL);
+		VQ640.Blit(SeenBuff, 0, 0, dx, dy, 640, 400);
 	}
 #else
 	Interpolate_2X_Scale(&SysMemPage, &SeenBuff, NULL);
 #endif
-	//Call_Back();
+	Call_Back();
 
-	if ((BreakoutAllowed || Debug_Flag) && key == KN_ESC) {
+	if ((key & 0xFF) == KN_ESC || (key & 0xFF) == KN_SPACE || (key & 0xFF) == KN_LMOUSE) {
 		Keyboard->Clear();
 		Brokeout = true;
 		return(true);

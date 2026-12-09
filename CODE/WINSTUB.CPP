@@ -788,7 +788,11 @@ void Load_Title_Screen(char *name, GraphicViewPortClass *video_page, unsigned ch
 	load_buffer = Read_PCX_File (name, (char*)palette, NULL, 0);
 
 	if (load_buffer) {
-		load_buffer->Blit(*video_page);
+		int dx = (ScreenWidth - load_buffer->Get_Width()) / 2;
+		int dy = (ScreenHeight - load_buffer->Get_Height()) / 2;
+		if (dx < 0) dx = 0;
+		if (dy < 0) dy = 0;
+		load_buffer->Blit(*video_page, 0, 0, dx, dy, load_buffer->Get_Width(), load_buffer->Get_Height());
 		delete load_buffer;
 	}
 }

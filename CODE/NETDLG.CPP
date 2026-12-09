@@ -1390,7 +1390,7 @@ static int Net_Join_Dialog(void)
 		int d_dialog_w = SeenBuff.Get_Width();											// dialog width
 		int d_dialog_h = 200 *RESFACTOR;											// dialog height
 		int d_dialog_x = 0;				// dialog x-coord
-		int d_dialog_y = ((200*RESFACTOR - d_dialog_h) / 2);				// centered y-coord
+		int d_dialog_y = ((ScreenHeight - d_dialog_h) / 2);				// centered y-coord
 		int d_dialog_cx = d_dialog_x + (d_dialog_w / 2);		// center x-coord
 
 		int d_txt6_h = 6 *RESFACTOR+1;												// ht of 6-pt text
@@ -4051,7 +4051,7 @@ static int Net_New_Dialog(void)
 	int d_dialog_w = SeenBuff.Get_Width();											// dialog width
 	int d_dialog_h = 200 *RESFACTOR;											// dialog height
 	int d_dialog_x = 0;				// dialog x-coord
-	int d_dialog_y = ((200 *RESFACTOR- d_dialog_h) / 2);				// centered y-coord
+	int d_dialog_y = ((ScreenHeight - d_dialog_h) / 2);				// centered y-coord
 	int d_dialog_cx = d_dialog_x + (d_dialog_w / 2);		// center x-coord
 
 	int d_txt6_h = 6*RESFACTOR+1;												// ht of 6-pt text
@@ -6152,7 +6152,7 @@ static int Net_Fake_New_Dialog(void)
 	int d_dialog_w = 120 *RESFACTOR;											// dialog width
 	int d_dialog_h = 80 *RESFACTOR;											// dialog height
 	int d_dialog_x = ((MacSDL_IsLegacyViewport() ? 320 * RESFACTOR : SeenBuff.Get_Width()) - d_dialog_w) / 2;				// dialog x-coord
-	int d_dialog_y = ((200 *RESFACTOR- d_dialog_h) / 2);				// centered y-coord
+	int d_dialog_y = ((ScreenHeight - d_dialog_h) / 2);				// centered y-coord
 	int d_dialog_cx = d_dialog_x + (d_dialog_w / 2);		// center x-coord
 
 	int d_txt6_h = 6*RESFACTOR+1;												// ht of 6-pt text
@@ -6938,7 +6938,7 @@ static int Net_Fake_Join_Dialog(void)
 		int d_dialog_w = 120 *RESFACTOR;											// dialog width
 		int d_dialog_h = 80 *RESFACTOR;											// dialog height
 		int d_dialog_x = ((MacSDL_IsLegacyViewport() ? 320 * RESFACTOR : SeenBuff.Get_Width()) - d_dialog_w) / 2;				// dialog x-coord
-		int d_dialog_y = ((200*RESFACTOR - d_dialog_h) / 2);				// centered y-coord
+		int d_dialog_y = ((ScreenHeight - d_dialog_h) / 2);				// centered y-coord
 		int d_dialog_cx = d_dialog_x + (d_dialog_w / 2);		// center x-coord
 
 		int d_txt6_h = 6 *RESFACTOR+1;												// ht of 6-pt text

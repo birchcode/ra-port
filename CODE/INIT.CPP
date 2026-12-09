@@ -2509,6 +2509,7 @@ static void Load_Wide_Title(void)
 
 void Load_Title_Page(bool visible)
 {
+	HidPage.Clear();
 #ifdef WIN32
 	Load_Title_Screen("TITLE.PCX", &HidPage, CCPalette);
 	Load_Wide_Title();

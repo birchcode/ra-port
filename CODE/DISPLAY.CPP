@@ -541,13 +541,14 @@ void DisplayClass::Set_View_Dimensions(int x, int y, int width, int height)
 	if (width == -1) {
 		TacLeptonWidth = Pixel_To_Lepton(SeenBuff.Get_Width()-x);
 	} else {
-		TacLeptonWidth = width * CELL_LEPTON_W;
+		TacLeptonWidth = Pixel_To_Lepton(Map.RadX - x);
 	}
 
 	if (height == -1) {
-		height = (SeenBuff.Get_Height()-y) / CELL_PIXEL_H;
+		TacLeptonHeight = Pixel_To_Lepton(SeenBuff.Get_Height()-y);
+	} else {
+		TacLeptonHeight = height * CELL_LEPTON_H;
 	}
-	TacLeptonHeight = height * CELL_LEPTON_H;
 
 	/*
 	**	Adjust the tactical cell if it is now in an invalid position
@@ -1197,6 +1198,8 @@ bool DisplayClass::Scroll_Map(DirType facing, int & distance, bool really)
 	int xx = (int)(short)Coord_X(coord) - (short)Cell_To_Lepton(MapCellX);
 	int yy = (int)(short)Coord_Y(coord) - (short)Cell_To_Lepton(MapCellY);
 	bool shifted = Confine_Rect(&xx, &yy, TacLeptonWidth, TacLeptonHeight, Cell_To_Lepton(MapCellWidth), Cell_To_Lepton(MapCellHeight));
+	if (Cell_To_Lepton(MapCellWidth) <= TacLeptonWidth) xx = Cell_To_Lepton(MapCellWidth) - TacLeptonWidth;
+	if (Cell_To_Lepton(MapCellHeight) <= TacLeptonHeight) yy = 0;
 	if (xx < 0) {
 		xx = 0;
 		shifted = true;
@@ -2002,6 +2005,13 @@ ObjectClass * DisplayClass::Cell_Object(CELL cell, int x, int y) const
 		**	If the entire tactical map is forced to be redrawn, then set all the redraw flags
 		**	and let the normal processing take care of the rest.
 		*/
+		if (Cell_To_Lepton(MapCellWidth) < TacLeptonWidth || Cell_To_Lepton(MapCellHeight) < TacLeptonHeight) {
+			forced = true;
+			if (HidPage.Lock()) {
+				HidPage.Fill_Rect(TacPixelX, TacPixelY, TacPixelX + Lepton_To_Pixel(TacLeptonWidth) - 1, TacPixelY + Lepton_To_Pixel(TacLeptonHeight) - 1, BLACK);
+				HidPage.Unlock();
+			}
+		}
 		if (forced) {
 			CellRedraw.Set();
 		}
@@ -2151,7 +2161,9 @@ void DisplayClass::Redraw_Icons(void)
 			/*
 			**	Only cells flagged to be redraw are examined.
 			*/
-			if (In_View(cell) && Is_Cell_Flagged(cell)) {
+			if (In_View(cell) && Is_Cell_Flagged(cell) &&
+				Cell_X(cell) >= MapCellX && Cell_X(cell) < MapCellX + MapCellWidth &&
+				Cell_Y(cell) >= MapCellY && Cell_Y(cell) < MapCellY + MapCellHeight) {
 				int xpixel;
 				int ypixel;
 
@@ -3851,6 +3863,8 @@ void DisplayClass::Set_Tactical_Position(COORDINATE coord)
 	int yy = (int)Coord_Y(coord) - (int)Cell_To_Lepton(MapCellY);
 
 	Confine_Rect(&xx, &yy, TacLeptonWidth, TacLeptonHeight, Cell_To_Lepton(MapCellWidth), Cell_To_Lepton(MapCellHeight));
+	if (Cell_To_Lepton(MapCellWidth) <= TacLeptonWidth) xx = Cell_To_Lepton(MapCellWidth) - TacLeptonWidth;
+	if (Cell_To_Lepton(MapCellHeight) <= TacLeptonHeight) yy = 0;
 	coord = XY_Coord(xx + Cell_To_Lepton(MapCellX), yy + Cell_To_Lepton(MapCellY));
 
 	if (ScenarioInit) {

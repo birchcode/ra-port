@@ -1249,6 +1249,10 @@ bool Restate_Mission(char const * name, int button1, int button2)
 		if (strlen(Scen.BriefingText)) {
 			strcpy(_ShapeBuffer, Scen.BriefingText);
 			BlackPalette.Set(FADE_PALETTE_MEDIUM, Call_Back);
+			Hide_Mouse();
+			SeenBuff.Clear();
+			HidPage.Clear();
+			Show_Mouse();
 			if (BGMessageBox(_ShapeBuffer, button2, button1)) {
 				return(true);
 			}

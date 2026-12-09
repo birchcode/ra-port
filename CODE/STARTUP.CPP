@@ -503,14 +503,14 @@ int main(int argc, char * argv[])
 				}
 			}
 
-			ScreenHeight = 400;
+			// ScreenHeight = 400;
 
 			if (VisiblePage.Get_Height() == 480) {
-				SeenBuff.Attach(&VisiblePage, 0, 40, ScreenWidth, 400);
-				HidPage.Attach(&HiddenPage, 0, 40, ScreenWidth, 400);
+				SeenBuff.Attach(&VisiblePage, 0, 40, ScreenWidth, ScreenHeight);
+				HidPage.Attach(&HiddenPage, 0, 40, ScreenWidth, ScreenHeight);
 			} else {
-				SeenBuff.Attach(&VisiblePage, 0, 0, ScreenWidth, 400);
-				HidPage.Attach(&HiddenPage, 0, 0, ScreenWidth, 400);
+				SeenBuff.Attach(&VisiblePage, 0, 0, ScreenWidth, ScreenHeight);
+				HidPage.Attach(&HiddenPage, 0, 0, ScreenWidth, ScreenHeight);
 			}
 			#endif // MPEGMOVIE - Denzil 6/10/98
 			
@@ -778,17 +778,17 @@ bool InitDDraw(void)
 			}
 		}
 
-	ScreenHeight = 400;
+	// ScreenHeight = 400;
 
 	if (VisiblePage.Get_Height() == 480)
 		{
-		SeenBuff.Attach(&VisiblePage, 0, 40, ScreenWidth, 400);
-		HidPage.Attach(&HiddenPage, 0, 40, ScreenWidth, 400);
+		SeenBuff.Attach(&VisiblePage, 0, 40, ScreenWidth, ScreenHeight);
+		HidPage.Attach(&HiddenPage, 0, 40, ScreenWidth, ScreenHeight);
 		}
 	else
 		{
-		SeenBuff.Attach(&VisiblePage, 0, 0, ScreenWidth, 400);
-		HidPage.Attach(&HiddenPage, 0, 0, ScreenWidth, 400);
+		SeenBuff.Attach(&VisiblePage, 0, 0, ScreenWidth, ScreenHeight);
+		HidPage.Attach(&HiddenPage, 0, 0, ScreenWidth, ScreenHeight);
 		}
 
 	return true;

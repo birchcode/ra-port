@@ -88,6 +88,9 @@ void SoundControlsClass::Process(void)
 	int fxslider_y=     	FXSLIDER_Y * RESFACTOR;
 	int fxslider_w=     	FXSLIDER_W * RESFACTOR;
 	int fxslider_height=	FXSLIDER_HEIGHT * RESFACTOR;
+	int dx = (SeenBuff.Get_Width() - option_width) / 2 - option_x;
+	int dy = (SeenBuff.Get_Height() - option_height) / 2 - option_y;
+	option_x += dx; option_y += dy;
 
 	int button_stop=    	BUTTON_STOP;
 	int button_play=    	BUTTON_PLAY;

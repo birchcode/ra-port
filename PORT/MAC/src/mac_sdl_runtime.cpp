@@ -512,6 +512,8 @@ static int mac_write_ascii(LPWORD out, unsigned char ch)
 	return 1;
 }
 
+static unsigned char MacLastTextChar = 0;
+
 static int mac_ascii_from_vk(UINT virt_key, BYTE const *state, LPWORD out)
 {
 	virt_key &= 0xFF;
@@ -720,9 +722,12 @@ static bool mac_sdl_set_mode(int *width, int *height, bool allow_widescreen)
 	if (allow_widescreen && mac_widescreen_env_requested() && *width == 640 && *height == 400) {
 		SDL_DisplayMode display;
 		if (SDL_GetDesktopDisplayMode(0, &display) == 0) {
-			*width = mac_crt_env_requested()
-				? RA_WidescreenWidthForPixelAspect(*width, *height, display.w, display.h, 5, 6)
-				: RA_WidescreenWidth(*width, *height, display.w, display.h);
+			int scale = 1;
+			if (display.w >= 3840 && display.h >= 2160) scale = 4;
+			else if (display.w >= 2880 && display.h >= 1620) scale = 3;
+			else if (display.w >= 1600 && display.h >= 900) scale = 2;
+			*width = (display.w / scale >= 640) ? (display.w / scale) : 640;
+			*height = (display.h / scale >= 400) ? (display.h / scale) : 400;
 			MacLegacyViewport = *width > 640;
 			SDL_Log("Red Alert widescreen mode=%dx%d desktop=%dx%d@%dHz", *width, *height, display.w, display.h, display.refresh_rate);
 		}
@@ -970,7 +975,7 @@ static void mac_sdl_pump_events(bool allow_idle_delay)
 					MacSidebarWheel -= dy;
 				} else if (x >= bx) {
 					// Positive wheel input now zooms out; the original view is the closest level.
-					MacRequestedZoom = fmax(0.5, fmin(1.0, MacRequestedZoom * pow(1.125, -dy)));
+					if (dy > 0) MacRequestedZoom = 0.5; else if (dy < 0) MacRequestedZoom = 1.0;
 					MacZoomAnchorX = x; MacZoomAnchorY = y;
 				}
 				break;
@@ -1028,8 +1033,19 @@ static void mac_sdl_pump_events(bool allow_idle_delay)
 				break;
 #endif
 
+			case SDL_TEXTINPUT: {
+				unsigned char ch = (unsigned char)event.text.text[0];
+				if (ch >= 32 && ch < 127) {
+					MacLastTextChar = ch;
+				}
+				break;
+			}
+
 			case SDL_KEYDOWN:
 			case SDL_KEYUP: {
+				if (event.type == SDL_KEYDOWN) {
+					MacLastTextChar = 0;
+				}
 				if (event.key.keysym.sym == SDLK_ESCAPE) mac_cancel_camera();
 				if (event.type == SDL_KEYDOWN && !event.key.repeat &&
 						(event.key.keysym.sym == SDLK_RETURN || event.key.keysym.sym == SDLK_KP_ENTER) &&
@@ -1253,6 +1269,9 @@ extern "C" int MacWin_ToAscii(UINT virt_key, UINT, BYTE const *key_state, LPWORD
 {
 	if (mac_state_down(key_state, VK_CONTROL) || mac_state_down(key_state, VK_MENU)) {
 		return 0;
+	}
+	if (MacLastTextChar != 0 && virt_key != VK_RETURN && virt_key != VK_BACK && virt_key != VK_TAB && virt_key != VK_ESCAPE) {
+		return mac_write_ascii(trans_key, MacLastTextChar);
 	}
 	return mac_ascii_from_vk(virt_key, key_state, trans_key);
 }

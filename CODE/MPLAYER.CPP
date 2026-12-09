@@ -38,14 +38,14 @@ GameType Select_MPlayer_Game (void)
 	//	Dialog & button dimensions
 	//------------------------------------------------------------------------
 	int d_dialog_w = 190 *RESFACTOR;
+// Modem/Serial button disabled (legacy 1990s dial-up/null-modem menu is obsolete and crashes on modern systems)
 #ifdef WOLAPI_INTEGRATION
-	int d_dialog_h = 89 * RESFACTOR;			//	ajw
-	int	d_dialog_y = (((255 * RESFACTOR) - d_dialog_h) / 2);
+	int d_dialog_h = (89 - 11) * RESFACTOR;			//	ajw
 #else
-	int d_dialog_h = 78 *RESFACTOR;
-	int d_dialog_y = 90 * RESFACTOR;
+	int d_dialog_h = (78 - 11) *RESFACTOR;
 #endif
-	int d_dialog_x = (((320*RESFACTOR) - d_dialog_w) / 2);
+	int d_dialog_x = (ScreenWidth - d_dialog_w) / 2;
+	int d_dialog_y = (ScreenHeight - d_dialog_h) / 2;
 	int d_dialog_cx = d_dialog_x + (d_dialog_w / 2);
 
 	int d_txt6_h = 7 *RESFACTOR;
@@ -59,7 +59,8 @@ GameType Select_MPlayer_Game (void)
 	int d_skirmish_w = 80 *RESFACTOR;
 	int d_skirmish_h = 9 *RESFACTOR;
 	int d_skirmish_x = d_dialog_cx - d_skirmish_w / 2;
-	int d_skirmish_y = d_modemserial_y + d_modemserial_h + 2*RESFACTOR;
+	// Start Skirmish at top slot since Modem/Serial is disabled
+	int d_skirmish_y = d_modemserial_y;
 
 	int d_ipx_w = 80 *RESFACTOR;
 	int d_ipx_h = 9 *RESFACTOR;
@@ -100,9 +101,9 @@ GameType Select_MPlayer_Game (void)
 		BUTTON_CANCEL,
 
 #ifdef WOLAPI_INTEGRATION
-		NUM_OF_BUTTONS = 5,		//	ajw
+		NUM_OF_BUTTONS = 4,		//	ajw (Modem/Serial disabled)
 #else
-		NUM_OF_BUTTONS = 4,
+		NUM_OF_BUTTONS = 3,		// Modem/Serial disabled
 #endif
 	};
 
@@ -176,8 +177,8 @@ GameType Select_MPlayer_Game (void)
 	//------------------------------------------------------------------------
 	//	Create the list
 	//------------------------------------------------------------------------
-	commands = &modemserialbtn;
-	skirmishbtn.Add_Tail(*commands);
+	// Modem/Serial excluded from active button list (obsolete 90s dial-up menu)
+	commands = &skirmishbtn;
 	if(Ipx.Is_IPX()) {
 		ipxbtn.Add_Tail(*commands);
 	}
@@ -190,22 +191,21 @@ GameType Select_MPlayer_Game (void)
 	//	Fill array of button ptrs
 	//------------------------------------------------------------------------
 	curbutton = 0;
-	buttons[0] = &modemserialbtn;
-	buttons[1] = &skirmishbtn;
+	buttons[0] = &skirmishbtn;
 	if(Ipx.Is_IPX()) {
-		buttons[2] = &ipxbtn;
-#ifdef WOLAPI_INTEGRATION
-		buttons[3] = &wolbtn;			//	ajw
-		buttons[4] = &cancelbtn;
-#else
-		buttons[3] = &cancelbtn;
-#endif
-	} else {
+		buttons[1] = &ipxbtn;
 #ifdef WOLAPI_INTEGRATION
 		buttons[2] = &wolbtn;			//	ajw
 		buttons[3] = &cancelbtn;
 #else
 		buttons[2] = &cancelbtn;
+#endif
+	} else {
+#ifdef WOLAPI_INTEGRATION
+		buttons[1] = &wolbtn;			//	ajw
+		buttons[2] = &cancelbtn;
+#else
+		buttons[1] = &cancelbtn;
 #endif
 	}
 	buttons[curbutton]->Turn_On();
@@ -328,7 +328,7 @@ GameType Select_MPlayer_Game (void)
 				break;
 
 			case KN_RETURN:
-				selection = curbutton + BUTTON_MODEMSERIAL;
+				selection = curbutton + BUTTON_SKIRMISH;
 				pressed = true;
 				break;
 
@@ -343,7 +343,7 @@ GameType Select_MPlayer_Game (void)
 			//..................................................................
 			buttons[curbutton]->Turn_Off();
 			buttons[curbutton]->Flag_To_Redraw();
-			curbutton = selection - BUTTON_MODEMSERIAL;
+			curbutton = selection - BUTTON_SKIRMISH;
 			if(selection == BUTTON_CANCEL && !Ipx.Is_IPX()) curbutton--;
 			buttons[curbutton]->Turn_On();
 			buttons[curbutton]->IsPressed = true;
@@ -664,27 +664,22 @@ int Surrender_Dialog(int text)
 	//------------------------------------------------------------------------
 	//	Dialog & button dimensions
 	//------------------------------------------------------------------------
-	enum {
-		D_DIALOG_W = 240*RESFACTOR,							// dialog width
-		D_DIALOG_H = 63*RESFACTOR,								// dialog height
-		D_DIALOG_X = ((320*RESFACTOR - D_DIALOG_W) / 2),// centered x-coord
-		D_DIALOG_Y = ((200*RESFACTOR - D_DIALOG_H) / 2),// centered y-coord
-		D_DIALOG_CX = D_DIALOG_X + (D_DIALOG_W / 2),		// coord of x-center
-
-		D_TXT6_H = 7*RESFACTOR,									// ht of 6-pt text
-		D_MARGIN = 5*RESFACTOR,									// margin width/height
-		D_TOPMARGIN = 20*RESFACTOR,							// top margin
-
-		D_OK_W = 45*RESFACTOR,									// OK width
-		D_OK_H = 9*RESFACTOR,									// OK height
-		D_OK_X = D_DIALOG_CX - D_OK_W - 5*RESFACTOR,		// OK x
-		D_OK_Y = D_DIALOG_Y + D_DIALOG_H - D_OK_H - D_MARGIN*2,	// OK y
-
-		D_CANCEL_W = 45*RESFACTOR,								// Cancel width
-		D_CANCEL_H = 9*RESFACTOR,								// Cancel height
-		D_CANCEL_X = D_DIALOG_CX + 5*RESFACTOR,			// Cancel x
-		D_CANCEL_Y = D_DIALOG_Y + D_DIALOG_H - D_CANCEL_H - D_MARGIN*2, // Cancel y
-	};
+	int const D_DIALOG_W = 240*RESFACTOR; //  dialog width
+	int const D_DIALOG_H = 63*RESFACTOR; //  dialog height
+	int const D_DIALOG_X = ((ScreenWidth - D_DIALOG_W) / 2); //  centered x-coord
+	int const D_DIALOG_Y = ((ScreenHeight - D_DIALOG_H) / 2); //  centered y-coord
+	int const D_DIALOG_CX = D_DIALOG_X + (D_DIALOG_W / 2); //  coord of x-center
+	int const D_TXT6_H = 7*RESFACTOR; //  ht of 6-pt text
+	int const D_MARGIN = 5*RESFACTOR; //  margin width/height
+	int const D_TOPMARGIN = 20*RESFACTOR; //  top margin
+	int const D_OK_W = 45*RESFACTOR; //  OK width
+	int const D_OK_H = 9*RESFACTOR; //  OK height
+	int const D_OK_X = D_DIALOG_CX - D_OK_W - 5*RESFACTOR; //  OK x
+	int const D_OK_Y = D_DIALOG_Y + D_DIALOG_H - D_OK_H - D_MARGIN*2; //  OK y
+	int const D_CANCEL_W = 45*RESFACTOR; //  Cancel width
+	int const D_CANCEL_H = 9*RESFACTOR; //  Cancel height
+	int const D_CANCEL_X = D_DIALOG_CX + 5*RESFACTOR; //  Cancel x
+	int const D_CANCEL_Y = D_DIALOG_Y + D_DIALOG_H - D_CANCEL_H - D_MARGIN*2; //  Cancel y
 
 	//------------------------------------------------------------------------
 	//	Button enumerations
@@ -863,27 +858,22 @@ int Abort_Dialog(void)
 	//------------------------------------------------------------------------
 	//	Dialog & button dimensions
 	//------------------------------------------------------------------------
-	enum {
-		D_DIALOG_W = 170*RESFACTOR,							// dialog width
-		D_DIALOG_H = 63*RESFACTOR,								// dialog height
-		D_DIALOG_X = ((320*RESFACTOR - D_DIALOG_W) / 2),// centered x-coord
-		D_DIALOG_Y = ((200*RESFACTOR - D_DIALOG_H) / 2),// centered y-coord
-		D_DIALOG_CX = D_DIALOG_X + (D_DIALOG_W / 2),		// coord of x-center
-
-		D_TXT6_H = 7*RESFACTOR,									// ht of 6-pt text
-		D_MARGIN = 5*RESFACTOR,									// margin width/height
-		D_TOPMARGIN = 20*RESFACTOR,							// top margin
-
-		D_YES_W = 45*RESFACTOR,									// YES width
-		D_YES_H = 9*RESFACTOR,									// YES height
-		D_YES_X = D_DIALOG_CX - D_YES_W - 5*RESFACTOR,	// YES x
-		D_YES_Y = D_DIALOG_Y + D_DIALOG_H - D_YES_H - D_MARGIN*2,	// YES y
-
-		D_NO_W = 45*RESFACTOR,									// Cancel width
-		D_NO_H = 9*RESFACTOR,									// Cancel height
-		D_NO_X = D_DIALOG_CX + 5*RESFACTOR,					// Cancel x
-		D_NO_Y = D_DIALOG_Y + D_DIALOG_H - D_NO_H - D_MARGIN*2, // Cancel y
-	};
+	int const D_DIALOG_W = 170*RESFACTOR; //  dialog width
+	int const D_DIALOG_H = 63*RESFACTOR; //  dialog height
+	int const D_DIALOG_X = ((ScreenWidth - D_DIALOG_W) / 2); //  centered x-coord
+	int const D_DIALOG_Y = ((ScreenHeight - D_DIALOG_H) / 2); //  centered y-coord
+	int const D_DIALOG_CX = D_DIALOG_X + (D_DIALOG_W / 2); //  coord of x-center
+	int const D_TXT6_H = 7*RESFACTOR; //  ht of 6-pt text
+	int const D_MARGIN = 5*RESFACTOR; //  margin width/height
+	int const D_TOPMARGIN = 20*RESFACTOR; //  top margin
+	int const D_YES_W = 45*RESFACTOR; //  YES width
+	int const D_YES_H = 9*RESFACTOR; //  YES height
+	int const D_YES_X = D_DIALOG_CX - D_YES_W - 5*RESFACTOR; //  YES x
+	int const D_YES_Y = D_DIALOG_Y + D_DIALOG_H - D_YES_H - D_MARGIN*2; //  YES y
+	int const D_NO_W = 45*RESFACTOR; //  Cancel width
+	int const D_NO_H = 9*RESFACTOR; //  Cancel height
+	int const D_NO_X = D_DIALOG_CX + 5*RESFACTOR; //  Cancel x
+	int const D_NO_Y = D_DIALOG_Y + D_DIALOG_H - D_NO_H - D_MARGIN*2; //  Cancel y
 
 	//------------------------------------------------------------------------
 	//	Button enumerations

@@ -55,6 +55,12 @@ void VisualControlsClass::Process(void)
 	int slider_y_spacing = SLIDER_Y_SPACING * RESFACTOR;	// Vertical spacing between sliders.
 	int button_x = BUTTON_X * RESFACTOR;	 						// Options button x pos
 	int button_y = BUTTON_Y * RESFACTOR; 						// Options button y pos
+	int dx = (SeenBuff.Get_Width() - option_width) / 2 - option_x;
+	int dy = (SeenBuff.Get_Height() - option_height) / 2 - option_y;
+	option_x += dx; option_y += dy;
+	text_x += dx; text_y += dy;
+	slider_x += dx; slider_y += dy;
+	button_x += dx; button_y += dy;
 
 
 	/*

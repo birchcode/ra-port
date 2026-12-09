@@ -238,7 +238,7 @@ int EditClass::Action(unsigned flags, KeyNumType & key)
 				/*
 				** Filter out all special keys except return and backspace
 				*/  	if ((!(key & WWKEY_VK_BIT) && ascii >= ' ' && ascii <= 255)
-					|| key == KN_RETURN || key == KN_BACKSPACE) {
+					|| ascii == KA_RETURN || ascii == KA_BACKSPACE) {
 
 
 
